@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordStatus {
+  FOR_SALE
+  SOLD
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  idUser        Int            @id @default(autoincrement()) @map("id_user")
+  pseudo        String         @unique
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  records       Record[]
+  conversations Conversation[]
+  messages      Message[]
+
+  @@map("users")
+}
+
+model Record {
+  idRecord      Int            @id @default(autoincrement()) @map("id_record")
+  title         String
+  artist        String
+  genre         String
+  year          Int?
+  condition     String
+  price         Decimal        @db.Decimal(10, 2)
+  status        RecordStatus   @default(FOR_SALE)
+  sellerId      Int            @map("seller_id")
+  seller        User           @relation(fields: [sellerId], references: [idUser])
+  conversations Conversation[]
+
+  @@map("records")
+}
+
+model Conversation {
+  idConversation Int       @id @default(autoincrement()) @map("id_conversation")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  userId         Int       @map("user_id")
+  user           User      @relation(fields: [userId], references: [idUser])
+  recordId       Int       @map("record_id")
+  record         Record    @relation(fields: [recordId], references: [idRecord])
+  messages       Message[]
+
+  @@unique([userId, recordId])
+  @@map("conversations")
+}
+
+model Message {
+  idMessage      Int          @id @default(autoincrement()) @map("id_message")
+  content        String
+  sentAt         DateTime     @default(now()) @map("sent_at")
+  userId         Int          @map("user_id")
+  user           User         @relation(fields: [userId], references: [idUser])
+  conversationId Int          @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [idConversation])
+  offer          Offer?
+
+  @@map("messages")
+}
+
+model Offer {
+  idOffer   Int         @id @default(autoincrement()) @map("id_offer")
+  amount    Decimal     @db.Decimal(10, 2)
+  status    OfferStatus @default(PENDING)
+  messageId Int         @unique @map("message_id")
+  message   Message     @relation(fields: [messageId], references: [idMessage])
+
+  @@map("offers")
+}
