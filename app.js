@@ -1,20 +1,29 @@
 const express = require('express');
 const prisma = require('./prisma');
 const recordsRouter = require('./routes/records');
+const authRouter = require('./routes/auth');
 const { errorHandler } = require('./middlewares/errors');
 
 const app = express();
 app.use(express.json());
 app.use('/records', recordsRouter);
-app.use(errorHandler);
+app.use('/auth', authRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+app.use(errorHandler);
+
 const PORT = process.env.PORT || 3000;
 
 async function start() {
+    
+	if (!process.env.JWT_SECRET) {
+  	console.error('Erreur : JWT_SECRET est manquant dans les variables d’environnement (.env)');
+  	process.exit(1);
+	}
+
   await prisma.$connect();
   console.log('PostgreSQL connecté');
   app.listen(PORT, (err) => {
