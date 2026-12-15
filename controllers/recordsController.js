@@ -1,11 +1,6 @@
 const recordsService = require('../services/recordsService');
 const { HttpError } = require('../middlewares/errors');
-
-function parseId(value) {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Identifiant invalide');
-  return id;
-}
+const { parseId } = require('../utils/parseId');
 
 function parseText(value, name) {
   if (value === undefined) return undefined;
