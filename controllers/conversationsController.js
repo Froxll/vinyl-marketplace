@@ -1,4 +1,5 @@
 const conversationsService = require('../services/conversationsService');
+const offersService = require('../services/offersService');
 const { HttpError } = require('../middlewares/errors');
 const { parseId } = require('../utils/parseId');
 
@@ -32,4 +33,19 @@ async function sendMessage(req, res) {
   res.status(201).json(message);
 }
 
-module.exports = { open, listMine, listMessages, sendMessage };
+async function createOffer(req, res) {
+  const conversationId = parseId(req.params.id);
+
+  const { amount } = req.body ?? {};
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    throw new HttpError(400, 'amount doit être un nombre strictement positif');
+  }
+  if (amount > 1000000 || Math.round(amount * 100) / 100 !== amount) {
+    throw new HttpError(400, 'amount : 1 000 000 maximum et 2 décimales maximum');
+  }
+
+  const message = await offersService.createOffer(conversationId, req.user.id, amount);
+  res.status(201).json(message);
+}
+
+module.exports = { open, listMine, listMessages, sendMessage, createOffer };

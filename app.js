@@ -3,6 +3,7 @@ const prisma = require('./prisma');
 const recordsRouter = require('./routes/records');
 const authRouter = require('./routes/auth');
 const conversationsRouter = require('./routes/conversations');
+const offersRouter = require('./routes/offers');
 const { errorHandler } = require('./middlewares/errors');
 
 const app = express();
@@ -10,6 +11,7 @@ app.use(express.json());
 app.use('/records', recordsRouter);
 app.use('/auth', authRouter);
 app.use('/conversations', conversationsRouter);
+app.use('/offers', offersRouter);
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
