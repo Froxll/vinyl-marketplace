@@ -1,4 +1,5 @@
 const prisma = require('../prisma');
+const { emitToUsers } = require('../realtime');
 const { HttpError } = require('../middlewares/errors');
 
 async function getConversationAsParticipant(conversationId, userId) {
@@ -63,10 +64,13 @@ async function sendMessage(conversationId, userId, content) {
     throw new HttpError(409, 'Cette annonce est vendue : plus aucune interaction possible');
   }
 
-  return prisma.message.create({
+  const message = await prisma.message.create({
     data: { content, userId, conversationId },
     include: { user: { select: { idUser: true, pseudo: true } } },
   });
+
+  emitToUsers([conversation.userId, conversation.record.sellerId], 'message:new', message);
+  return message;
 }
 
 module.exports = {

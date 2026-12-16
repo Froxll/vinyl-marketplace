@@ -1,6 +1,7 @@
 const prisma = require('../prisma');
 const { HttpError } = require('../middlewares/errors');
 const { getConversationAsParticipant } = require('./conversationsService');
+const { emitToUsers } = require('../realtime');
 
 async function getOfferForSeller(offerId, userId) {
   const offer = await prisma.offer.findUnique({
@@ -22,9 +23,9 @@ async function getOfferForSeller(offerId, userId) {
 }
 
 async function acceptOffer(offerId, userId) {
-  const { record } = await getOfferForSeller(offerId, userId);
+  const { offer, record } = await getOfferForSeller(offerId, userId);
 
-  return prisma.$transaction(async (tx) => {
+  const accepted = await prisma.$transaction(async (tx) => {
     const sold = await tx.record.updateMany({
       where: { idRecord: record.idRecord, status: 'FOR_SALE' },
       data: { status: 'SOLD' },
@@ -45,15 +46,21 @@ async function acceptOffer(offerId, userId) {
       data: { status: 'ACCEPTED' },
     });
   });
+
+  emitToUsers([offer.message.conversation.userId], 'offer:accepted', accepted);
+  return accepted;
 }
 
 async function rejectOffer(offerId, userId) {
-  await getOfferForSeller(offerId, userId);
+  const { offer } = await getOfferForSeller(offerId, userId);
 
-  return prisma.offer.update({
+  const rejected = await prisma.offer.update({
     where: { idOffer: offerId },
     data: { status: 'REJECTED' },
   });
+
+  emitToUsers([offer.message.conversation.userId], 'offer:rejected', rejected);
+  return rejected;
 }
 
 async function createOffer(conversationId, userId, amount) {
@@ -73,7 +80,7 @@ async function createOffer(conversationId, userId, amount) {
     throw new HttpError(409, 'Une offre est déjà en attente dans cette conversation');
   }
 
-  return prisma.message.create({
+  const message = await prisma.message.create({
     data: {
       content: `Offre de ${amount} €`,
       userId,
@@ -85,6 +92,11 @@ async function createOffer(conversationId, userId, amount) {
       user: { select: { idUser: true, pseudo: true } },
     },
   });
+
+  const sellerId = conversation.record.sellerId;
+  emitToUsers([conversation.userId, sellerId], 'message:new', message);
+  emitToUsers([sellerId], 'offer:new', message);
+  return message;
 }
 
 module.exports = { getOfferForSeller, acceptOffer, rejectOffer, createOffer };
