@@ -1,0 +1,12 @@
+USER: id_user, pseudo, email, password_hash
+RECORD: id_record, title, artist, genre, year, condition, price, status
+CONVERSATION: id_conversation, created_at
+MESSAGE: id_message, content, sent_at
+OFFER: id_offer, amount, status
+
+SELLS, 0N USER, 11 RECORD
+OPENS, 0N USER, 11 CONVERSATION
+ABOUT, 0N RECORD, 11 CONVERSATION
+WRITES, 0N USER, 11 MESSAGE
+IN_CONV, 0N CONVERSATION, 11 MESSAGE
+CARRIES, 01 MESSAGE, 11 OFFER

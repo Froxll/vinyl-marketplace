@@ -1,0 +1,45 @@
+{
+  "width": 679,
+  "height": 263,
+  "cx": [
+    [ "USER", 61 ],
+    [ "RECORD", 179 ],
+    [ "CONVERSATION", 300 ],
+    [ "MESSAGE", 429 ],
+    [ "OFFER", 532 ],
+    [ "SELLS", 61 ],
+    [ "OPENS", 179 ],
+    [ "ABOUT", 300 ],
+    [ "WRITES", 429 ],
+    [ "IN_CONV", 532 ],
+    [ "CARRIES", 635 ]
+  ],
+  "cy": [
+    [ "USER", 94 ],
+    [ "RECORD", 94 ],
+    [ "CONVERSATION", 94 ],
+    [ "MESSAGE", 94 ],
+    [ "OFFER", 94 ],
+    [ "SELLS", 229 ],
+    [ "OPENS", 229 ],
+    [ "ABOUT", 229 ],
+    [ "WRITES", 229 ],
+    [ "IN_CONV", 229 ],
+    [ "CARRIES", 229 ]
+  ],
+  "shift": [
+    [ "SELLS,USER,0", 0 ],
+    [ "SELLS,RECORD,0", 0 ],
+    [ "OPENS,USER,0", 0 ],
+    [ "OPENS,CONVERSATION,0", 0 ],
+    [ "ABOUT,RECORD,0", 0 ],
+    [ "ABOUT,CONVERSATION,0", 0 ],
+    [ "WRITES,USER,0", 0 ],
+    [ "WRITES,MESSAGE,0", 0 ],
+    [ "IN_CONV,CONVERSATION,0", 0 ],
+    [ "IN_CONV,MESSAGE,0", 0 ],
+    [ "CARRIES,MESSAGE,0", 0 ],
+    [ "CARRIES,OFFER,0", 0 ]
+  ],
+  "ratio": []
+}
